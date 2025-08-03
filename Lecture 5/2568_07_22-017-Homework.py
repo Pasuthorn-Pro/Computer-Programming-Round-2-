@@ -1,12 +1,15 @@
 def format_strings(*args):
-    formatted_string = "".join(args)
-    return formatted_string.upper()
+    result = ""
+    for item in args:
+        result += item.replace(" ", "-")
+    return result.upper()
 
-result = format_strings("Hello", "world", "this", "is", "a", "test")
+# ตัวอย่าง
+result = format_strings("Hello", "world", "this", "is", "a", "test")  # HELLOWORLDTHISISATEST
 print(result)
 
-result = format_strings("Python", "is", "fun")
+result = format_strings("Python", "is", "fun")  # PYTHONISFUN
 print(result)
 
-result = format_strings("Hello world")
+result = format_strings("Hello world")  # HELLO-WORLD
 print(result)
