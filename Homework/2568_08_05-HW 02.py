@@ -1,47 +1,48 @@
 def longest_unique_word_sequence(words: list[list[str]]) -> tuple:
     #your code here
+    # เก็บลิสต์ของช่วงคำที่ยาวที่สุด
     longest_sequences = []
 
-    # ตัวแปรเก็บความยาวสูงสุดที่เคยเจอ
+    # เก็บค่าความยาวสูงสุด
     max_length = 0
 
-    # แปลงลิสต์ 2 มิติ (list[list[str]]) ให้กลายเป็นลิสต์เดียว
+    # รวมคำจาก list 2D เป็น list 1D
     flat_list = []
     for sublist in words:
-        flat_list.extend(sublist)  # รวมทุกคำจากทุก sublist มาใส่ flat_list
+        flat_list.extend(sublist)
 
-    # วนลูปเริ่มต้นที่แต่ละตำแหน่งใน flat_list
-    for i in range(len(flat_list)):
-        current_set = set()       # ใช้เช็กว่าคำซ้ำไหม
-        current_list = []         # เก็บคำในช่วงที่ไม่ซ้ำ
+    # วนลูปเลือก "ตำแหน่งเริ่มต้น" ของช่วงคำ
+    for start_index in range(len(flat_list)):
+        seen_words = set()      # เก็บคำที่เจอแล้วในช่วงปัจจุบัน
+        current_sequence = []   # เก็บคำในช่วงปัจจุบัน
 
-        # วนลูปขยายช่วงจากตำแหน่ง i ไปข้างหน้า
-        for j in range(i, len(flat_list)):
-            word = flat_list[j]
+        # วนลูปขยายช่วงจาก "ตำแหน่งเริ่มต้น" ไปข้างหน้า
+        for end_index in range(start_index, len(flat_list)):
+            current_word = flat_list[end_index]
 
-            # ถ้าคำนี้ซ้ำ (อยู่ใน set แล้ว)
-            if word in current_set:
-                break  # หยุดขยาย เพราะช่วงต้องไม่ซ้ำกัน
+            # ถ้าคำนี้เคยเจอแล้วในช่วง → หยุด
+            if current_word in seen_words:
+                break
 
-            # ถ้าคำยังไม่ซ้ำ → เพิ่มใน set และ list
-            current_set.add(word)
-            current_list.append(word)
+            # ถ้ายังไม่ซ้ำ → เก็บใน set และ list
+            seen_words.add(current_word)
+            current_sequence.append(current_word)
 
-        # เปรียบเทียบกับช่วงที่ยาวที่สุดที่เคยเจอ
-        if len(current_list) > max_length:
-            max_length = len(current_list)        # อัปเดตความยาวสูงสุด
-            longest_sequences = [current_list]    # ล้างอันเก่า เก็บอันใหม่
-        elif len(current_list) == max_length:
-            longest_sequences.append(current_list)  # ยาวเท่ากัน → เก็บเพิ่ม
+        # เช็กว่าช่วงปัจจุบันยาวกว่าที่เคยเจอหรือไม่
+        if len(current_sequence) > max_length:
+            max_length = len(current_sequence)
+            longest_sequences = [current_sequence]
+        elif len(current_sequence) == max_length:
+            longest_sequences.append(current_sequence)
 
-    # ส่งคืนผลลัพธ์: ความยาวสูงสุด + รายการช่วงที่ยาวที่สุดทั้งหมด
     return max_length, longest_sequences
 
 
+# ทดสอบการทำงาน
 words = [["apple", "banana"], ["apple"], ["cherry", "banana"]]
 print(longest_unique_word_sequence(words))
-# ผลลัพธ์: (3, [['banana', 'apple', 'cherry'], ['apple', 'cherry', 'banana']])
+# ➤ (3, [['banana', 'apple', 'cherry'], ['apple', 'cherry', 'banana']])
 
 words2 = [["dog", "cat"], ["mouse", "cat"], ["bird", "dog"]]
 print(longest_unique_word_sequence(words2))
-# ผลลัพธ์: (4, [['mouse', 'cat', 'bird', 'dog']])
+# ➤ (4, [['mouse', 'cat', 'bird', 'dog']])
