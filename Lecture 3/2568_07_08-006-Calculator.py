@@ -1,5 +1,5 @@
-print("Select Operation 1.(+) 2.(-) 3.(*) 4.(/) -")
-Operation = int(input("Select"))#กำหนดค่าของ Operation
+print("Select Operation - \n1.(+) \n2.(-) \n3.(*) \n4.(/) ")
+Operation = int(input("Select: "))#กำหนดค่าของ Operation
 
 if Operation <= 4 and Operation > 0:#Operation ต้องน้อยกว่าเท่ากับ 4 และ มากกว่า 0 โปรแกรมถึงจะทำงาน
     num1 = int(input("Enter first number: "))

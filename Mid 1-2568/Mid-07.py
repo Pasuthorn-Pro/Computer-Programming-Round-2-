@@ -1,4 +1,4 @@
-def prime_in_range(start:int, end:int)->tuple:
+def prime_in_range_sum(start:int, end:int)->tuple:
     prime = []
     for num in range(start, end+1):
         if num % 2 != 0 and num % 3 != 0:
@@ -7,5 +7,4 @@ def prime_in_range(start:int, end:int)->tuple:
 
     return prime,total
 
-
-print(prime_in_range(10,20))
+print(prime_in_range_sum(10,20))
