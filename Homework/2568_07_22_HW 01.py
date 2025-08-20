@@ -4,7 +4,6 @@ def format_strings(*args):
         result += item.replace(" ","-")
     return result.upper()
 
-#ตัวอย่าง
 result = format_strings("Hello","world","this","is","a","test")
 print(result)
 
