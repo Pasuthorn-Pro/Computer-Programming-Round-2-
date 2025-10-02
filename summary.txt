@@ -1,5 +1,5 @@
 Big 6 Transfer Market - (Summary Report)
-Generated at 	: 2025-10-03 05:18:26 (+07:00)
+Generated at 	: 2025-10-03 06:24:13 (+07:00)
 App version	: 1.0
 Endianness	: Little-Endian
 Encoding	: UTF-8 (Fixed-Length)
@@ -7,21 +7,22 @@ Encoding	: UTF-8 (Fixed-Length)
 +----------------+
 | Transfer Table |
 +----------------+
-| TID  | Player_ID | Player            | from_Team         | to_Team           | Age | Fee(M) | Position | Status | Active | Date        |
-|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|
-| 7001 | 2001      | Mason Mount       | 5                 | 2                 | 28  |  30.50 |   AMF    | True   | True   | 2025-Sep-10 |
-|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|
+| TID  | Player_ID | Player              | from_Team              | to_Team                | Age | Fee(M) | Position | Status | Active | Date        |
+|------|-----------|---------------------|------------------------|------------------------|-----|--------|----------|--------|--------|-------------|
+| 7001 | 3002      | Hugo Ekitike        | Other Team             | Liverpool              | 25  |  40.00 |    CF    | True   | True   | 2025-Sep-06 |
+| 7002 | 6001      | Son Hueng Min       | Tottenham Hotspur      | Other Team             | 32  |  19.50 |   LWF    | True   | True   | 2025-Sep-20 |
+|------|-----------|---------------------|------------------------|------------------------|-----|--------|----------|--------|--------|-------------|
 
 Summary (Active Player)
-- Total Player 	: 2
-- Active Players: 2
+- Total Player 	: 3
+- Active Players: 3
 - Deleted Player: 0
-- Average ValueM: 42.3
-- Max ValueM	: 60.0
-- Min ValueM	: 24.6
+- Average ValueM: 32.8
+- Max ValueM	: 50.0
+- Min ValueM	: 22.0
 
 Transfer (Active Only)
-- Total Transfer: 1
-- Highest Fee	: 30.5
-- Lowest Fee	: 30.5
-- Average Fee	: 30.5
+- Total Transfer: 2
+- Highest Fee	: 40.0
+- Lowest Fee	: 19.5
+- Average Fee	: 29.8

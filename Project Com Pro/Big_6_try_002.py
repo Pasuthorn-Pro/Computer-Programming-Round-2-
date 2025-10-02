@@ -18,16 +18,16 @@ def today_str() -> str:
 MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
 DEFAULT_TEAM_NAMES = {
-    1: "Arsenal",
-    2: "Chelsea",
-    3: "Liverpool",
-    4: "Manchester City",
-    5: "Manchester United",
-    6: "Tottenham Hotspur",
-    99: "Other Team",
+    1:"Arsenal",
+    2:"Chelsea",
+    3:"Liverpool",
+    4:"Manchester City",
+    5:"Manchester United",
+    6:"Tottenham Hotspur",
+    99:"Other Team",
 }
 DEFAULT_TEAM_CODES = {
-    1: "ARS", 2: "CHE", 3: "LIV", 4: "MCI", 5: "MUN", 6: "TOT", 99: "OTH",
+    1:"ARS", 2:"CHE", 3:"LIV", 4:"MCI", 5:"MUN", 6:"TOT", 99:"OTH",
 }
 
 def yyyymmdd_to_str(d8: int) -> str:
@@ -55,20 +55,11 @@ def get_team_map():
     return teams
 
 def team_name_by_id(team_id: int, teams_map: dict) -> str:
-    # ใช้จากไฟล์ถ้ามี ไม่งั้น fallback เป็น DEFAULT_TEAM_NAMES
-    if team_id == 99:
-        return "Other Team"
-    return( 
-        teams_map.get(team_id, {}).get("name")
-        or DEFAULT_TEAM_NAMES.get(team_id, str(team_id)))
+    # ใช้ชื่อจากไฟล์ teams.dat ถ้ามี ไม่งั้น fallback เป็นชื่อทีม Big6
+    return teams_map.get(team_id, {}).get("name") or DEFAULT_TEAM_NAMES.get(team_id, str(team_id))
 
 def team_code_by_id(team_id: int, teams_map: dict) -> str:
-    if team_id == 99:
-        return "OTH"
-    return (
-        teams_map.get(team_id, {}).get("code")
-        or DEFAULT_TEAM_CODES.get(team_id, str(team_id))
-    )
+    return teams_map.get(team_id, {}).get("code") or DEFAULT_TEAM_CODES.get(team_id, str(team_id))
 
 def ensure_unique_player_id(pid: int):
     if any(p["id"] == pid for p in read_players()):
@@ -211,34 +202,61 @@ def read_transfers(path="transfers.dat"):
 # ===============================
 # REPORT
 # ===============================
-def generate_report(team_file="teams.dat", player_file="players.dat", transfer_file="transfers.dat", report_file="summary.txt"):
-    teams_map   = get_team_map()
+def generate_report(team_file="teams.dat", player_file="players.dat",
+                    transfer_file="transfers.dat", report_file="summary.txt"):
+    # อ่านข้อมูลพื้นฐาน
+    teams_map   = get_team_map()                 # อาจว่างได้
     players     = read_players()
     players_map = {p["id"]: p for p in players}
     transfers   = read_transfers()
 
+    # fallback สำหรับชื่อทีม ถ้า teams.dat ไม่มี
+    DEFAULT_TEAM_NAMES = {
+        1:"Arsenal", 2:"Chelsea", 3:"Liverpool",
+        4:"Manchester City", 5:"Manchester United",
+        6:"Tottenham Hotspur", 99:"Other Team"
+    }
+
+    def name_by_id(tid: int) -> str:
+        # ใช้จากไฟล์ถ้ามี ไม่งั้นใช้ fallback; ถ้าไม่รู้จักเลย คืนเลขเป็นสตริง
+        return teams_map.get(tid, {}).get("name") or DEFAULT_TEAM_NAMES.get(tid, str(tid))
+
     with open(report_file, "w", encoding="utf-8") as f:
+        # Header
         f.write("Big 6 Transfer Market - (Summary Report)\n")
         f.write(f"Generated at \t: {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
         f.write("App version\t: 1.0\n")
         f.write("Endianness\t: Little-Endian\n")
         f.write("Encoding\t: UTF-8 (Fixed-Length)\n\n")
 
-        # Transfer Table (ชื่อทีมเต็ม)
+        # ---------------- Transfer Table ----------------
+        PLAYER_W = 19
+        FROM_W   = 22
+        TO_W     = 22
+
         f.write("+----------------+\n| Transfer Table |\n+----------------+\n")
-        f.write("| TID  | Player_ID | Player            | from_Team         | to_Team           | Age | Fee(M) | Position | Status | Active | Date        |\n")
-        f.write("|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|\n")
+        # สร้างหัวตารางด้วยความกว้างที่กำหนด (ไม่ฮาร์ดโค้ดตัวเลขในสตริง)
+        f.write(f"| TID  | Player_ID | {'Player':<{PLAYER_W}} | {'from_Team':<{FROM_W}} | {'to_Team':<{TO_W}} | Age | Fee(M) | Position | Status | Active | Date        |\n")
+        f.write(  "|------|-----------|" + "-"*(PLAYER_W+2) + "|" + "-"*(FROM_W+2) + "|" + "-"*(TO_W+2) + "|-----|--------|----------|--------|--------|-------------|\n")
+
         for t in transfers:
             p = players_map.get(t["player_id"])
-            pname = (p["name"] if p else "-")[:19]
+            pname = (p["name"] if p else "-")[:PLAYER_W]
             pos   = (p["pos"] if p else "-")
-            from_name = team_name_by_id(t["from"], teams_map)[:19]
-            to_name   = team_name_by_id(t["to"],   teams_map)[:19]
-            f.write(f"| {t['id']:<4} | {t['player_id']:<9} | {pname:<19} | {from_name:<19} | {to_name:<19} | "
-                    f"{t['age']:<3} | {fmt_money(t['price']):>6} | {pos:^8} | {str(t['status']):<6} | {str(t['active']):<6} | {yyyymmdd_to_str(t['date']):<11} |\n")
-        f.write("|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|\n")
+            from_name = name_by_id(t["from"])[:FROM_W]
+            to_name   = name_by_id(t["to"])[:TO_W]
+            date_str  = yyyymmdd_to_str(t["date"])
 
-        # Summary (Active Players)
+            f.write(
+                f"| {t['id']:<4} | {t['player_id']:<9} | {pname:<{PLAYER_W}} | "
+                f"{from_name:<{FROM_W}} | {to_name:<{TO_W}} | "
+                f"{t['age']:<3} | {fmt_money(t['price']):>6} | {pos:^8} | "
+                f"{str(t['status']):<6} | {str(t['active']):<6} | {date_str:<11} |\n"
+            )
+
+        f.write(  "|------|-----------|" + "-"*(PLAYER_W+2) + "|" + "-"*(FROM_W+2) + "|" + "-"*(TO_W+2) + "|-----|--------|----------|--------|--------|-------------|\n")
+
+        # ---------------- Summary (Active Players) ----------------
         act_players = [p for p in players if p["active"]]
         vals = [p["price"] for p in act_players]
 
@@ -251,7 +269,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat", transfer_f
             f.write(f"- Max ValueM\t: {max(vals):.1f}\n")
             f.write(f"- Min ValueM\t: {min(vals):.1f}\n")
 
-        # Transfers (Active only)
+        # ---------------- Transfer (Active Only) ----------------
         act_trans = [t for t in transfers if t["active"]]
         fees = [t["price"] for t in act_trans]
         f.write("\nTransfer (Active Only)\n")
@@ -361,15 +379,16 @@ def main_menu():
             rows = read_transfers()
             players = {p["id"]: p for p in read_players()}
             teams_map = get_team_map()
-            print("\nID    Player_ID  From (fullname)     To (fullname)       Age  Fee(M)  Pos    Status Active   Date")
-            print("--------------------------------------------------------------------------------------------------------")
+            print("\nID    Player_ID  Player Name         From (fullname)     To (fullname)       Age  Fee(M)  Pos    Status Active   Date")
+            print("-------------------------------------------------------------------------------------------------------------------------")
             for t in rows:
                 p = players.get(t["player_id"])
-                pos = (p["pos"] if p else "-").center(6)
+                pname = p["name"] if p else "-"
+                pos   = (p["pos"] if p else "-").center(6)
                 from_name = team_name_by_id(t["from"], teams_map)
                 to_name   = team_name_by_id(t["to"], teams_map)
-                print(f"{t['id']:<6}{t['player_id']:<11}{from_name:<20}{to_name:<20}"
-                      f"{t['age']:<5}{fmt_money(t['price']):>7}  {pos}  {str(t['status']):<6} {str(t['active']):<6}  {t['date']}")
+                print(f"{t['id']:<6}{t['player_id']:<11}{pname:<20}{from_name:<20}{to_name:<20}"
+                    f"{t['age']:<5}{fmt_money(t['price']):>7}  {pos}  {str(t['status']):<6} {str(t['active']):<6}  {t['date']}")
 
         elif choice == "7":
             generate_report()
