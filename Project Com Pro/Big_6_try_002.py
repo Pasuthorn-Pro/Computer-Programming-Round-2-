@@ -120,13 +120,38 @@ TRANSFER_STRUCT = struct.Struct("<iiHHifIBB")
 # date:int32(YYYYMMDD), status:bool, active:bool
 
 def add_transfer(tid:int, pid:int, from_id:int, to_id:int, age:int, price:float,
-                 date:int, status=True, active=True, path="transfers.dat"):
+                 date:int, status=True, active=True, path="transfers.dat",
+                 player_file="players.dat"):
+    # เขียนดีล
     with open(path, "ab") as f:
         f.write(TRANSFER_STRUCT.pack(
             tid, pid, from_id, to_id, age,
             float(price), date,
             int(status), int(active)
         ))
+
+    # อัปเดตทีมของผู้เล่น -> current_team_id = to_id
+    if os.path.exists(player_file):
+        with open(player_file, "r+b") as pf:
+            idx = 0
+            while chunk := pf.read(PLAYER_STRUCT.size):
+                rec = PLAYER_STRUCT.unpack(chunk)
+                if rec[0] == pid:
+                    # rec = (id, name, pos, age, price, team_id, active)
+                    updated = (
+                        rec[0],                           # id
+                        rec[1],                           # name (bytes)
+                        rec[2],                           # pos (bytes)
+                        rec[3],                           # age
+                        rec[4],                           # price
+                        to_id,                            # <-- team ใหม่
+                        rec[6],                           # active
+                    )
+                    pf.seek(idx * PLAYER_STRUCT.size)
+                    pf.write(PLAYER_STRUCT.pack(*updated))
+                    break
+                idx += 1
+
 
 def read_transfers(path="transfers.dat"):
     transfers = []
@@ -231,16 +256,27 @@ def main_menu():
             print("✔ แก้ไข Player สำเร็จ")
 
         elif choice == "3":
-            pid = int(input("Player ID ที่จะลบ: "))
-            update_player(pid=pid, new_data={"active": False})
-            print("✔ ลบ Player (Soft Delete)")
+            pid = int(input("Player ID ที่จะลบ: ").strip())
+            plist = read_players()
+            target = next((p for p in plist if p["id"] == pid), None)
+            if not target:
+                print("❌ ไม่พบ Player ID นี้")
+            elif not target["active"]:
+                print("ℹ ผู้เล่นนี้ถูกลบอยู่แล้ว (inactive)")
+            else:
+                confirm = input(f"ยืนยันลบ {target['name']} (ID {pid}) ? [y/N]: ").strip().lower()
+                if confirm == "y":
+                    update_player(pid=pid, new_data={"active": False})
+                    print("✔ ลบ Player (Soft Delete)")
+                else:
+                    print("ยกเลิกการลบ")
 
         elif choice == "4":
             players = read_players()
             print("\nID   Name                 Pos Age Price  Team Active")
             print("------------------------------------------------------")
             for p in players:
-                print(f"{p['id']:<4} {p['name']:<20} {p['pos']:<3} {p['age']:<3} {p['price']:<6} {p['team_id']:<4} {p['active']}")
+                print(f"{p['id']:<4} {p['name']:<22} {p['pos']:<3} {p['age']:<3} {p['price']:<7.2f} {p['team_id']:<4} {p['active']}")
 
         elif choice == "5":
             tid = int(input("Transfer ID: "))

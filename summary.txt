@@ -1,5 +1,5 @@
 Big 6 Transfer Market - (Summary Report)
-Generated at : 2025-10-02 10:59:43
+Generated at : 2025-10-02 12:43:16
 App version  : 1.0
 Endianness   : Little-Endian
 Encoding     : UTF-8 (Fixed-Length)
@@ -7,14 +7,19 @@ Encoding     : UTF-8 (Fixed-Length)
 +----------------+
 | Transfer Table |
 +----------------+
+TID=7001 Player=3001 From=99 To=3 Fee=65.0 Status=True Active=True
+TID=7002 Player=4001 From=4 To=99 Fee=80.5 Status=True Active=True
 
 Summary (Active Player)
-- Total Player   : 2
+- Total Player   : 4
 - Active Players : 1
-- Deleted Player : 1
-- Average ValueM : 105.0
-- Max ValueM     : 105.0
-- Min ValueM     : 105.0
+- Deleted Player : 3
+- Average ValueM : 76.0
+- Max ValueM     : 76.0
+- Min ValueM     : 76.0
 
 Transfer (Active Only)
-- Total Transfer : 0
+- Total Transfer : 2
+- Highest Fee    : 80.5
+- Lowest Fee     : 65.0
+- Average Fee    : 72.8
