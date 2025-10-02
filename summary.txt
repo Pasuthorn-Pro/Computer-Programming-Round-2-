@@ -1,25 +1,27 @@
 Big 6 Transfer Market - (Summary Report)
-Generated at : 2025-10-02 12:43:16
-App version  : 1.0
-Endianness   : Little-Endian
-Encoding     : UTF-8 (Fixed-Length)
+Generated at 	: 2025-10-03 05:18:26 (+07:00)
+App version	: 1.0
+Endianness	: Little-Endian
+Encoding	: UTF-8 (Fixed-Length)
 
 +----------------+
 | Transfer Table |
 +----------------+
-TID=7001 Player=3001 From=99 To=3 Fee=65.0 Status=True Active=True
-TID=7002 Player=4001 From=4 To=99 Fee=80.5 Status=True Active=True
+| TID  | Player_ID | Player            | from_Team         | to_Team           | Age | Fee(M) | Position | Status | Active | Date        |
+|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|
+| 7001 | 2001      | Mason Mount       | 5                 | 2                 | 28  |  30.50 |   AMF    | True   | True   | 2025-Sep-10 |
+|------|-----------|-------------------|-------------------|-------------------|-----|--------|----------|--------|--------|-------------|
 
 Summary (Active Player)
-- Total Player   : 4
-- Active Players : 1
-- Deleted Player : 3
-- Average ValueM : 76.0
-- Max ValueM     : 76.0
-- Min ValueM     : 76.0
+- Total Player 	: 2
+- Active Players: 2
+- Deleted Player: 0
+- Average ValueM: 42.3
+- Max ValueM	: 60.0
+- Min ValueM	: 24.6
 
 Transfer (Active Only)
-- Total Transfer : 2
-- Highest Fee    : 80.5
-- Lowest Fee     : 65.0
-- Average Fee    : 72.8
+- Total Transfer: 1
+- Highest Fee	: 30.5
+- Lowest Fee	: 30.5
+- Average Fee	: 30.5
