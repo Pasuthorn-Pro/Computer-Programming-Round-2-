@@ -204,73 +204,71 @@ def read_transfers(path="transfers.dat"):
 # ===============================
 def generate_report(team_file="teams.dat", player_file="players.dat",
                     transfer_file="transfers.dat", report_file="summary.txt"):
-    # อ่านข้อมูลพื้นฐาน
-    teams_map   = get_team_map()                 # อาจว่างได้
+    # -------- load data --------
+    teams_map   = get_team_map()
     players     = read_players()
     players_map = {p["id"]: p for p in players}
     transfers   = read_transfers()
 
-    # fallback สำหรับชื่อทีม ถ้า teams.dat ไม่มี
+    # fallback team names (ถ้า teams.dat ว่าง)
     DEFAULT_TEAM_NAMES = {
         1:"Arsenal", 2:"Chelsea", 3:"Liverpool",
         4:"Manchester City", 5:"Manchester United",
         6:"Tottenham Hotspur", 99:"Other Team"
     }
-
+    
     def name_by_id(tid: int) -> str:
-        # ใช้จากไฟล์ถ้ามี ไม่งั้นใช้ fallback; ถ้าไม่รู้จักเลย คืนเลขเป็นสตริง
         return teams_map.get(tid, {}).get("name") or DEFAULT_TEAM_NAMES.get(tid, str(tid))
 
+    # -------- table layout (ปรับกว้างได้) --------
+    HDRS   = ["TID","Player_ID","Player","from_Team","to_Team","Age","Fee(M)","Position","Status","Active","date_yyyymmdd"]
+    WIDTHS = [  4,       9,        19,       20,        20,      3,    6,        8,         6,       6,        11]
+
+    def _sep(char="-"):
+        return "|" + "|".join(char*(w+2) for w in WIDTHS) + "|\n"
+    def _hdr():
+        return "| " + " | ".join(f"{h:^{w}}" for h, w in zip(HDRS, WIDTHS)) + " |\n"
+
     with open(report_file, "w", encoding="utf-8") as f:
-        # Header
+        # -------- header --------
         f.write("Big 6 Transfer Market - (Summary Report)\n")
         f.write(f"Generated at \t: {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
         f.write("App version\t: 1.0\n")
         f.write("Endianness\t: Little-Endian\n")
         f.write("Encoding\t: UTF-8 (Fixed-Length)\n\n")
 
-        # ---------------- Transfer Table ----------------
-        PLAYER_W = 19
-        FROM_W   = 22
-        TO_W     = 22
-
-        COLS = [
-            ("TID", 4),
-            ("Player_ID", 9),
-            ("Player", PLAYER_W),
-            ("from_Team", FROM_W),
-            ("to_Team", TO_W),
-            ("Age", 3),
-            ("Fee(M)", 6),
-            ("Position", 8),
-            ("Status", 6),
-            ("Active", 6),
-            ("Date", 11),
-        ]
-
-        f.write("+----------------+\n| Transfer Table |\n+----------------+\n")
-        # สร้างหัวตารางด้วยความกว้างที่กำหนด (ไม่ฮาร์ดโค้ดตัวเลขในสตริง)
-        f.write(f"| TID  | Player_ID | {'Player':<{PLAYER_W}} | {'from_Team':<{FROM_W}} | {'to_Team':<{TO_W}} | Age | Fee(M) | Position | Status | Active | Date        |\n")
-        f.write(  "|------|-----------|" + "-"*(PLAYER_W+2) + "|" + "-"*(FROM_W+2) + "|" + "-"*(TO_W+2) + "|-----|--------|----------|--------|--------|-------------|\n")
+        # -------- Transfer Table (แบบเดียวกับรูปล่าสุด) --------
+        f.write("+----------------+\n| Transfer Table |\n+----------------+\n\n")
+        f.write(_sep())
+        f.write(_hdr())
+        f.write(_sep())
 
         for t in transfers:
             p = players_map.get(t["player_id"])
-            pname = (p["name"] if p else "-")[:PLAYER_W]
+            pname = (p["name"] if p else "-")[:WIDTHS[2]]
             pos   = (p["pos"] if p else "-")
-            from_name = name_by_id(t["from"])[:FROM_W]
-            to_name   = name_by_id(t["to"])[:TO_W]
+            from_name = name_by_id(t["from"])[:WIDTHS[3]]
+            to_name   = name_by_id(t["to"])[:WIDTHS[4]]
             date_str  = yyyymmdd_to_str(t["date"])
 
-            f.write(
-                f"| {t['id']:<4} | {t['player_id']:<9} | {pname:<{PLAYER_W}} | "
-                f"{from_name:<{FROM_W}} | {to_name:<{TO_W}} | "
-                f"{t['age']:<3} | {fmt_money(t['price']):>6} | {pos:^8} | "
-                f"{str(t['status']):<6} | {str(t['active']):<6} | {date_str:<11} |\n"
-            )
+            cells = [
+                f"{t['id']:<{WIDTHS[0]}}",
+                f"{t['player_id']:<{WIDTHS[1]}}",
+                f"{pname:<{WIDTHS[2]}}",
+                f"{from_name:<{WIDTHS[3]}}",
+                f"{to_name:<{WIDTHS[4]}}",
+                f"{t['age']:<{WIDTHS[5]}}",
+                f"{fmt_money(t['price']):>{WIDTHS[6]}}",
+                f"{pos:^{WIDTHS[7]}}",
+                f"{str(t['status']):<{WIDTHS[8]}}",
+                f"{str(t['active']):<{WIDTHS[9]}}",
+                f"{date_str:<{WIDTHS[10]}}",
+            ]
+            f.write("| " + " | ".join(cells) + " |\n")
 
-        f.write(  "|------|-----------|" + "-"*(PLAYER_W+2) + "|" + "-"*(FROM_W+2) + "|" + "-"*(TO_W+2) + "|-----|--------|----------|--------|--------|-------------|\n")
+        f.write(_sep())
 
-        # ---------------- Summary (Active Players) ----------------
+        # -------- Summary (Active Player) --------
         act_players = [p for p in players if p["active"]]
         vals = [p["price"] for p in act_players]
 
@@ -283,7 +281,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
             f.write(f"- Max ValueM\t: {max(vals):.1f}\n")
             f.write(f"- Min ValueM\t: {min(vals):.1f}\n")
 
-        # ---------------- Transfer (Active Only) ----------------
+        # -------- Transfer (Active Only) --------
         act_trans = [t for t in transfers if t["active"]]
         fees = [t["price"] for t in act_trans]
         f.write("\nTransfer (Active Only)\n")
