@@ -234,6 +234,20 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
         FROM_W   = 22
         TO_W     = 22
 
+        COLS = [
+            ("TID", 4),
+            ("Player_ID", 9),
+            ("Player", PLAYER_W),
+            ("from_Team", FROM_W),
+            ("to_Team", TO_W),
+            ("Age", 3),
+            ("Fee(M)", 6),
+            ("Position", 8),
+            ("Status", 6),
+            ("Active", 6),
+            ("Date", 11),
+        ]
+
         f.write("+----------------+\n| Transfer Table |\n+----------------+\n")
         # สร้างหัวตารางด้วยความกว้างที่กำหนด (ไม่ฮาร์ดโค้ดตัวเลขในสตริง)
         f.write(f"| TID  | Player_ID | {'Player':<{PLAYER_W}} | {'from_Team':<{FROM_W}} | {'to_Team':<{TO_W}} | Age | Fee(M) | Position | Status | Active | Date        |\n")

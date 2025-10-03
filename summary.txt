@@ -1,0 +1,6 @@
+Big 6 Transfer Market - (Summary Report)
+Generated at 	: 2025-10-03 11:08:59 (+07:00)
+App version	: 1.0
+Endianness	: Little-Endian
+Encoding	: UTF-8 (Fixed-Length)
+
