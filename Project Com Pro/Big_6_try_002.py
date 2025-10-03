@@ -223,20 +223,22 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
     WIDTHS = [   5,        10,      20,        18,       18,    5,     8,        9,        8,       8,     12]
 
     def _sep():
+        # เส้นคั่นตามความกว้างจริงของคอลัมน์
         return "+" + "+".join("-"*(w+2) for w in WIDTHS) + "+\n"
 
     def _hdr():
+        # แถวหัวคอลัมน์ จัดกึ่งกลาง
         return "| " + " | ".join(f"{h:^{w}}" for h, w in zip(HDRS, WIDTHS)) + " |\n"
 
     with open(report_file, "w", encoding="utf-8") as f:
-        # ----- Header -----
+        # ----- Header เหมือนเดิม -----
         f.write("Big 6 Transfer Market - (Summary Report)\n")
         f.write(f"Generated at : {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
         f.write("App version  : 1.0\n")
         f.write("Endianness   : Little-Endian\n")
         f.write("Encoding     : UTF-8 (Fixed-Length)\n\n")
 
-        # ----- Transfer Table -----
+        # ----- Transfer Table (fixed-width, ไม่มีแท็บ) -----
         f.write("+----------------+\n| Transfer Table |\n+----------------+\n\n")
         f.write(_sep())
         f.write(_hdr())
@@ -257,7 +259,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
                 f"{from_name:<{WIDTHS[3]}}",
                 f"{to_name:<{WIDTHS[4]}}",
                 f"{t['age']:<{WIDTHS[5]}}",
-                f"{t['price']:{WIDTHS[6]}.1f}", 
+                f"{t['price']:{WIDTHS[6]}.1f}",   # ค่าธรรมเนียม 1 ตำแหน่ง
                 f"{pos:^{WIDTHS[7]}}",
                 f"{str(t['status']):<{WIDTHS[8]}}",
                 f"{str(t['active']):<{WIDTHS[9]}}",
@@ -272,13 +274,13 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
         act_players = [p for p in players if p["active"]]
         vals = [p["price"] for p in act_players]
         f.write("Summary (Active Player)\n")
-        f.write(f"- Total Player \t: {len(players)}\n")
+        f.write(f"- Total Player : {len(players)}\n")
         f.write(f"- Active Players: {len(act_players)}\n")
         f.write(f"- Deleted Player: {len(players) - len(act_players)}\n")
         if vals:
             f.write(f"- Average ValueM: {sum(vals)/len(vals):.1f}\n")
-            f.write(f"- Max ValueM\t: {max(vals):.0f}\n")
-            f.write(f"- Min ValueM\t: {min(vals):.0f}\n")
+            f.write(f"- Max ValueM : {max(vals):.1f}\n")
+            f.write(f"- Min ValueM : {min(vals):.1f}\n")
         f.write("\n")
 
         # ----- Transfer (Active Only) -----
@@ -287,11 +289,9 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
         f.write("Transfer (Active Only)\n")
         f.write(f"- Total Transfer: {len(act_trans)}\n")
         if fees:
-            f.write(f"- Highest Fee\t: {max(fees):.1f}\n")
-            f.write(f"- Lowest Fee\t: {min(fees):.0f}\n")
-            f.write(f"- Average Fee\t: {sum(fees)/len(fees):.0f}\n")
-
-
+            f.write(f"- Highest Fee : {max(fees):.1f}\n")
+            f.write(f"- Lowest Fee  : {min(fees):.1f}\n")
+            f.write(f"- Average Fee : {sum(fees)/len(fees):.1f}\n")
 
 # ===============================
 # Menus
