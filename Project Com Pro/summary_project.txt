@@ -1,0 +1,30 @@
+Big 6 Transfer Market - (Summary Report)
+Generated at : 2025-10-03 17:31:54 (+07:00)
+App version  : 1.0
+Endianness   : Little-Endian
+Encoding     : UTF-8 (Fixed-Length)
+
++----------------+
+| Transfer Table |
++----------------+
+
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+|  TID  | Player_ID  |        Player        |     from_Team      |      to_Team       |  Age  |  Fee(M)  | Position  |  Status  |  Active  |     Date     |
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+| 7001  | 1001       | Martin Zubimendi     | Other Team         | Arsenal            | 26    |     70.0 |    DMF    | True     | True     | 2025-Aug-10  |
+| 7002  | 1003       | Noni Madueke         | Chelsea            | Arsenal            | 26    |     60.0 |    RWF    | True     | True     | 2025-Aug-12  |
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+
+Summary (Active Player)
+- Total Player : 3
+- Active Players: 3
+- Deleted Player: 0
+- Average ValueM: 50.2
+- Max ValueM : 50.7
+- Min ValueM : 49.6
+
+Transfer (Active Only)
+- Total Transfer: 2
+- Highest Fee : 70.0
+- Lowest Fee  : 60.0
+- Average Fee : 65.0
