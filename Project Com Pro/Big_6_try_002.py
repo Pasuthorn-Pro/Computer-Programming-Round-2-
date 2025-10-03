@@ -204,7 +204,6 @@ def read_transfers(path="transfers.dat"):
 # ===============================
 def generate_report(team_file="teams.dat", player_file="players.dat",
                     transfer_file="transfers.dat", report_file="summary.txt"):
-    # ----- load data -----
     teams_map   = get_team_map()
     players     = read_players()
     players_map = {p["id"]: p for p in players}
@@ -219,40 +218,54 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
     def name_by_id(tid: int) -> str:
         return teams_map.get(tid, {}).get("name") or DEFAULT_TEAM_NAMES.get(tid, str(tid))
 
-    # เส้นยาวแบบในตัวอย่าง (กว้างพอสำหรับคอลัมน์ + แท็บ)
-    SEP = "|" + "-"*159 + "|\n"
+    # ----- layout ของตาราง (แก้เลขตรงนี้อย่างเดียวได้ทั้งตาราง) -----
+    HDRS   = ["TID","Player_ID","Player","from_Team","to_Team","Age","Fee(M)","Position","Status","Active","Date"]
+    WIDTHS = [   5,        10,      20,        18,       18,    5,     8,        9,        8,       8,     12]
+
+    def _sep():
+        return "+" + "+".join("-"*(w+2) for w in WIDTHS) + "+\n"
+
+    def _hdr():
+        return "| " + " | ".join(f"{h:^{w}}" for h, w in zip(HDRS, WIDTHS)) + " |\n"
 
     with open(report_file, "w", encoding="utf-8") as f:
-        # ----- Header เหมือนตัวอย่าง -----
+        # ----- Header -----
         f.write("Big 6 Transfer Market - (Summary Report)\n")
-        f.write(f"Generated at \t: {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
-        f.write("App version\t: 1.0\n")
-        f.write("Endianness\t: Little-Endian\n")
-        f.write("Encoding\t: UTF-8 (Fixed-Length)\n\n")
+        f.write(f"Generated at : {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
+        f.write("App version  : 1.0\n")
+        f.write("Endianness   : Little-Endian\n")
+        f.write("Encoding     : UTF-8 (Fixed-Length)\n\n")
 
-        # ----- Transfer Table (สไตล์ไฟล์ตัวอย่าง) -----
+        # ----- Transfer Table -----
         f.write("+----------------+\n| Transfer Table |\n+----------------+\n\n")
-        f.write(SEP)
-        f.write("| TID\t| Player_ID\t| Player\t\t| from_Team\t\t| to_Team\t\t| Age\t| Fee(M) | Position | Status | Active | date_yyyymmdd\t|\n")
-        f.write(SEP)
+        f.write(_sep())
+        f.write(_hdr())
+        f.write(_sep())
 
         for t in transfers:
             p = players_map.get(t["player_id"])
-            pname = (p["name"] if p else "-")
+            pname = (p["name"] if p else "-")[:WIDTHS[2]]
             pos   = (p["pos"] if p else "-")
-            from_name = name_by_id(t["from"])
-            to_name   = name_by_id(t["to"])
+            from_name = name_by_id(t["from"])[:WIDTHS[3]]
+            to_name   = name_by_id(t["to"])[:WIDTHS[4]]
             dstr = yyyymmdd_to_str(t["date"])
 
-            # ใช้แท็บให้จัดคอลัมน์แบบเดียวกับตัวอย่าง
-            # (มีช่องว่างเล็กน้อยหน้า/หลังเพื่อให้ดูพอดี)
-            f.write(
-                f"| {t['id']}\t| {t['player_id']}\t\t| {pname}\t\t| "
-                f"{from_name}\t\t| {to_name}\t\t| {t['age']}\t| "
-                f"{t['price']:.1f}\t |    {pos:^5}   | {str(t['status']):<5}  | {str(t['active']):<5}  |\t{dstr}\t|\n"
-            )
+            cells = [
+                f"{t['id']:<{WIDTHS[0]}}",
+                f"{t['player_id']:<{WIDTHS[1]}}",
+                f"{pname:<{WIDTHS[2]}}",
+                f"{from_name:<{WIDTHS[3]}}",
+                f"{to_name:<{WIDTHS[4]}}",
+                f"{t['age']:<{WIDTHS[5]}}",
+                f"{t['price']:{WIDTHS[6]}.1f}", 
+                f"{pos:^{WIDTHS[7]}}",
+                f"{str(t['status']):<{WIDTHS[8]}}",
+                f"{str(t['active']):<{WIDTHS[9]}}",
+                f"{dstr:<{WIDTHS[10]}}",
+            ]
+            f.write("| " + " | ".join(cells) + " |\n")
 
-        f.write(SEP)
+        f.write(_sep())
         f.write("\n")
 
         # ----- Summary (Active Player) -----
@@ -274,7 +287,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
         f.write("Transfer (Active Only)\n")
         f.write(f"- Total Transfer: {len(act_trans)}\n")
         if fees:
-            f.write(f"- Highest Fee\t: {max(fees):.0f}\n")
+            f.write(f"- Highest Fee\t: {max(fees):.1f}\n")
             f.write(f"- Lowest Fee\t: {min(fees):.0f}\n")
             f.write(f"- Average Fee\t: {sum(fees)/len(fees):.0f}\n")
 
