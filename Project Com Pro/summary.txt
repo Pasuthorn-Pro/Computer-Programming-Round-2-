@@ -1,0 +1,29 @@
+Big 6 Transfer Market - (Summary Report)
+Generated at : 2025-10-13 16:46:31 (+07:00)
+App version  : 1.0
+Endianness   : Little-Endian
+Encoding     : UTF-8 (Fixed-Length)
+
++----------------+
+| Transfer Table |
++----------------+
+
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+|  TID  | Player_ID  |        Player        |     from_Team      |      to_Team       |  Age  |  Fee(M)  | Position  |  Status  |  Active  |     Date     |
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+| 7001  | 1001       | Declan Rice          | Arsenal            | Manchester United  | 27    |     80.0 |    CMF    | True     | True     | 2025-Oct-12  |
++-------+------------+----------------------+--------------------+--------------------+-------+----------+-----------+----------+----------+--------------+
+
+Summary (Active Player)
+- Total Player : 2
+- Active Players: 1
+- Deleted Player: 1
+- Average ValueM: 70.0
+- Max ValueM : 70.0
+- Min ValueM : 70.0
+
+Transfer (Active Only)
+- Total Transfer: 1
+- Highest Fee : 80.0
+- Lowest Fee  : 80.0
+- Average Fee : 80.0

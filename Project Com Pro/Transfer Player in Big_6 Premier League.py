@@ -209,7 +209,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
     players_map = {p["id"]: p for p in players}
     transfers   = read_transfers()
 
-    # ----- fallback team names (ถ้า teams.dat ว่าง) -----
+    # ----- fallback team names -----
     DEFAULT_TEAM_NAMES = {
         1:"Arsenal", 2:"Chelsea", 3:"Liverpool",
         4:"Manchester City", 5:"Manchester United",
@@ -218,9 +218,9 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
     def name_by_id(tid: int) -> str:
         return teams_map.get(tid, {}).get("name") or DEFAULT_TEAM_NAMES.get(tid, str(tid))
 
-    # ----- layout ของตาราง (แก้เลขตรงนี้อย่างเดียวได้ทั้งตาราง) -----
+    # ----- layout ของตาราง -----
     HDRS   = ["TID","Player_ID","Player","from_Team","to_Team","Age","Fee(M)","Position","Status","Active","Date"]
-    WIDTHS = [   5,        10,      20,        18,       18,    5,     8,        9,        8,       8,     12]
+    WIDTHS = [   5,        10,      20,        18,       18,    5,     8,        9,        8,       8,     12]    
 
     def _sep():
         # เส้นคั่นตามความกว้างจริงของคอลัมน์
@@ -231,14 +231,14 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
         return "| " + " | ".join(f"{h:^{w}}" for h, w in zip(HDRS, WIDTHS)) + " |\n"
 
     with open(report_file, "w", encoding="utf-8") as f:
-        # ----- Header เหมือนเดิม -----
+        # ----- Header -----
         f.write("Big 6 Transfer Market - (Summary Report)\n")
         f.write(f"Generated at : {dt.datetime.now():%Y-%m-%d %H:%M:%S} (+07:00)\n")
         f.write("App version  : 1.0\n")
         f.write("Endianness   : Little-Endian\n")
         f.write("Encoding     : UTF-8 (Fixed-Length)\n\n")
 
-        # ----- Transfer Table (fixed-width, ไม่มีแท็บ) -----
+        # ----- Transfer Table -----
         f.write("+----------------+\n| Transfer Table |\n+----------------+\n\n")
         f.write(_sep())
         f.write(_hdr())
@@ -259,7 +259,7 @@ def generate_report(team_file="teams.dat", player_file="players.dat",
                 f"{from_name:<{WIDTHS[3]}}",
                 f"{to_name:<{WIDTHS[4]}}",
                 f"{t['age']:<{WIDTHS[5]}}",
-                f"{t['price']:{WIDTHS[6]}.1f}",   # ค่าธรรมเนียม 1 ตำแหน่ง
+                f"{t['price']:{WIDTHS[6]}.1f}",  
                 f"{pos:^{WIDTHS[7]}}",
                 f"{str(t['status']):<{WIDTHS[8]}}",
                 f"{str(t['active']):<{WIDTHS[9]}}",
